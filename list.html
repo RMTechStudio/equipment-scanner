@@ -120,7 +120,7 @@
     </div>
 
     <div class="top-bar">
-        <a href="index.html" class="back-btn">🏠 返回首頁</a>
+        <a href="javascript:void(0)" onclick="goBackHome()" class="back-btn">🏠 返回首頁</a>
     </div>
 
     <h2 id="page-title">📋 借出設備清單</h2>
@@ -141,23 +141,33 @@
 
 <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxj2f3CbNb0Nb1_aCvqQfeznorTDqwy7wOaTwi7wr0J_yyOCzBVelrp2yHdnmMEpSY6Ig/exec";
-    const EXPIRE_TIME = 8 * 60 * 60 * 1000;
+    const IDLE_LIMIT = 2 * 60 * 1000; // 2 分鐘閒置自動登出
 
-    const currentUser = localStorage.getItem("equipment_user");
-    const currentRole = localStorage.getItem("equipment_role");
-    const currentPermission = localStorage.getItem("equipment_permission") || "一般";
-    const loginTime = localStorage.getItem("equipment_login_timestamp");
-
-    let currentFilter = "borrowed";
-
-    function logout() {
+    function logout(reasonMsg) {
+        sessionStorage.clear();
         localStorage.clear();
+        if (reasonMsg) alert(reasonMsg);
         window.location.href = "login.html";
     }
 
-    if (!currentUser || !currentRole || !loginTime || (Date.now() - Number(loginTime) > EXPIRE_TIME)) {
+    function goBackHome() {
+        // 發放返回首頁通行證，避免被首頁重開檢查擋下
+        sessionStorage.setItem("allow_enter_index", "true");
+        sessionStorage.setItem("equipment_last_active", Date.now().toString());
+        window.location.href = "index.html";
+    }
+
+    const currentUser = sessionStorage.getItem("equipment_user");
+    const currentRole = sessionStorage.getItem("equipment_role");
+    const currentPermission = sessionStorage.getItem("equipment_permission") || "一般";
+    const lastActive = Number(sessionStorage.getItem("equipment_last_active") || 0);
+
+    let currentFilter = "borrowed";
+
+    if (!currentUser || !currentRole || (Date.now() - lastActive > IDLE_LIMIT)) {
         logout();
     } else {
+        sessionStorage.setItem("equipment_last_active", Date.now().toString());
         document.getElementById("user-display").innerText = currentUser;
         const badge = document.getElementById("role-badge");
         const pageTitle = document.getElementById("page-title");
@@ -176,6 +186,21 @@
         }
     }
 
+    // 閒置 2 分鐘自動登出計時器
+    let idleTimer;
+    function resetIdleTimer() {
+        sessionStorage.setItem("equipment_last_active", Date.now().toString());
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+            logout("⏰ 閒置已超過 2 分鐘，系統已自動登出！");
+        }, IDLE_LIMIT);
+    }
+
+    ["click", "touchstart", "mousemove", "keydown", "scroll"].forEach(evt => {
+        document.addEventListener(evt, resetIdleTimer, { passive: true });
+    });
+    resetIdleTimer();
+
     function switchFilter(filterType, btnEl) {
         currentFilter = filterType;
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -188,7 +213,7 @@
         let note = "";
         if (newStatus === "維修中" || newStatus === "遺失") {
             note = prompt(`請輸入將設備【${id}】標記為「${newStatus}」的原因或備註：`);
-            if (note === null) return; // 按取消則不執行
+            if (note === null) return;
         } else {
             if (!confirm(`確定要將設備【${id}】恢復為「可借用」狀態嗎？`)) return;
         }
@@ -243,13 +268,11 @@
                 data.forEach(item => {
                     const fullName = (item.brand ? item.brand + ' ' : '') + item.name;
                     
-                    // 狀態徽章樣式
                     let badgeClass = 'badge-borrowed';
                     if (item.status === '可借用') badgeClass = 'badge-available';
                     else if (item.status === '維修中') badgeClass = 'badge-repair';
                     else if (item.status === '遺失') badgeClass = 'badge-lost';
 
-                    // 詳細資訊欄（顯示借用人時間 或 異常備註）
                     let detailHtml = '';
                     if (item.status === '借出中') {
                         detailHtml += item.borrower ? `<div>👤 ${item.borrower}</div>` : '';
@@ -260,7 +283,6 @@
                         detailHtml += `<div style="color:#6b7280; font-size:0.85rem;">正常待命中</div>`;
                     }
 
-                    // 管理員操作按鈕
                     let adminBtns = '';
                     if (isAdmin) {
                         if (item.status === '維修中' || item.status === '遺失') {
