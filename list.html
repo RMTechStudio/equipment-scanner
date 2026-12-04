@@ -50,19 +50,20 @@
         }
         h2 { font-size: 1.3rem; text-align: center; margin-bottom: 16px; }
         
-        /* 管理員篩選標籤 */
+        /* 管理員篩選標籤（支援自動換行適應手機寬度） */
         .filter-tabs {
             display: none;
+            flex-wrap: wrap;
             gap: 8px;
             margin-bottom: 14px;
         }
         .tab-btn {
-            flex: 1;
+            flex: 1 1 45%;
             padding: 10px 6px;
             border: 1px solid #d1d5db;
             background: #f9fafb;
             border-radius: 8px;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-weight: 600;
             cursor: pointer;
             color: var(--text-sub);
@@ -89,6 +90,7 @@
         .badge-available { background-color: #d1fae5; color: #065f46; }
         .badge-repair { background-color: #fee2e2; color: #991b1b; }
         .badge-lost { background-color: #374151; color: #ffffff; }
+        .badge-admin { background-color: #e0e7ff; color: #3730a3; }
 
         /* 管理員操作按鈕 */
         .action-btn {
@@ -99,11 +101,13 @@
             font-weight: 600;
             cursor: pointer;
             margin-top: 4px;
+            margin-right: 4px;
             display: inline-block;
         }
         .btn-fix { background-color: #10b981; color: white; }
         .btn-broken { background-color: #ef4444; color: white; }
         .btn-lost { background-color: #4b5563; color: white; }
+        .btn-admin { background-color: #4f46e5; color: white; }
 
         .empty-msg { text-align: center; color: var(--text-sub); padding: 30px 0; }
     </style>
@@ -130,9 +134,10 @@
         <button class="tab-btn active" onclick="switchFilter('borrowed', this)">📤 借出中</button>
         <button class="tab-btn" onclick="switchFilter('issue', this)">🔧 維修 / 遺失</button>
         <button class="tab-btn" onclick="switchFilter('all', this)">📦 全部設備</button>
+        <button class="tab-btn" onclick="switchFilter('users', this)">👥 帳號管理</button>
     </div>
 
-    <button class="refresh-btn" onclick="loadBorrowedList()">🔄 重新整理清單</button>
+    <button class="refresh-btn" onclick="reloadCurrentTab()">🔄 重新整理清單</button>
 
     <div id="list-container">
         <div class="empty-msg">資料載入中...</div>
@@ -151,7 +156,6 @@
     }
 
     function goBackHome() {
-        // 發放返回首頁通行證，避免被首頁重開檢查擋下
         sessionStorage.setItem("allow_enter_index", "true");
         sessionStorage.setItem("equipment_last_active", Date.now().toString());
         window.location.href = "index.html";
@@ -176,7 +180,7 @@
             badge.innerText = `${currentRole} · 管理員`;
             badge.style.backgroundColor = "#fee2e2";
             badge.style.color = "#991b1b";
-            pageTitle.innerText = "📋 設備管理與狀態清單";
+            pageTitle.innerText = "📋 設備與帳號管理系統";
             document.getElementById("admin-tabs").style.display = "flex";
         } else {
             badge.innerText = currentRole;
@@ -205,10 +209,119 @@
         currentFilter = filterType;
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         btnEl.classList.add('active');
-        loadBorrowedList();
+        reloadCurrentTab();
     }
 
-    // 管理員變更設備狀態
+    function reloadCurrentTab() {
+        if (currentFilter === 'users' && currentPermission === '管理員') {
+            loadUsersList();
+        } else {
+            loadBorrowedList();
+        }
+    }
+
+    // ----------------------------------------------------
+    // 管理員：讀取所有使用者帳號清單
+    // ----------------------------------------------------
+    function loadUsersList() {
+        const container = document.getElementById('list-container');
+        container.innerHTML = '<div class="empty-msg">載入帳號清單中...</div>';
+
+        const fetchUrl = `${API_URL}?action=getUsers&permission=${encodeURIComponent(currentPermission)}`;
+
+        fetch(fetchUrl, { method: "GET", redirect: "follow" })
+            .then(res => res.json())
+            .then(users => {
+                if (!users || users.length === 0) {
+                    container.innerHTML = '<div class="empty-msg">目前沒有任何使用者資料</div>';
+                    return;
+                }
+
+                let html = `
+                    <table class="equipment-table">
+                        <thead>
+                            <tr>
+                                <th>帳號 / 姓名</th>
+                                <th>目前權限</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                users.forEach(u => {
+                    let badgeClass = 'badge-available';
+                    if (u.permission === '停權') badgeClass = 'badge-repair';
+                    else if (u.permission === '管理員') badgeClass = 'badge-admin';
+
+                    // 根據目前權限顯示對應的切換按鈕（自己帳號不顯示操作按鈕防誤鎖）
+                    let actionBtns = '';
+                    if (u.name === currentUser) {
+                        actionBtns = '<span style="font-size:0.8rem; color:#6b7280;">(目前登入中)</span>';
+                    } else {
+                        if (u.permission === '停權') {
+                            actionBtns += `<button class="action-btn btn-fix" onclick="changeUserPerm('${u.username}', '${u.name}', '一般')">✅ 恢復一般權限</button>`;
+                        } else {
+                            actionBtns += `<button class="action-btn btn-broken" onclick="changeUserPerm('${u.username}', '${u.name}', '停權')">⛔ 停權</button>`;
+                            if (u.permission === '一般') {
+                                actionBtns += `<button class="action-btn btn-admin" onclick="changeUserPerm('${u.username}', '${u.name}', '管理員')">⭐ 設為管理員</button>`;
+                            } else if (u.permission === '管理員') {
+                                actionBtns += `<button class="action-btn btn-lost" onclick="changeUserPerm('${u.username}', '${u.name}', '一般')">⬇️ 降為一般</button>`;
+                            }
+                        }
+                    }
+
+                    html += `
+                        <tr>
+                            <td>
+                                <b>${u.username}</b>
+                                <div style="margin-top:2px;">${u.name} <span style="font-size:0.8rem; color:#6b7280;">(${u.role})</span></div>
+                            </td>
+                            <td><span class="badge ${badgeClass}">${u.permission}</span></td>
+                            <td>${actionBtns}</td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            })
+            .catch(err => {
+                console.error(err);
+                container.innerHTML = '<div class="empty-msg" style="color:red;">❌ 載入帳號失敗，請確認 GAS 是否已重新部署新版本</div>';
+            });
+    }
+
+    // ----------------------------------------------------
+    // 管理員：變更使用者權限 (一般 / 管理員 / 停權)
+    // ----------------------------------------------------
+    function changeUserPerm(targetUsername, targetName, newPerm) {
+        const confirmMsg = newPerm === '停權' 
+            ? `⚠️ 確定要將【${targetName} (${targetUsername})】停權嗎？\n停權後該帳號將無法登入與借還設備。`
+            : `確定要將【${targetName} (${targetUsername})】的權限更改為「${newPerm}」嗎？`;
+        
+        if (!confirm(confirmMsg)) return;
+
+        const container = document.getElementById('list-container');
+        container.innerHTML = '<div class="empty-msg">更新帳號權限中...</div>';
+
+        const updateUrl = `${API_URL}?action=updateUserPermission&targetUsername=${encodeURIComponent(targetUsername)}&newPermission=${encodeURIComponent(newPerm)}&adminUser=${encodeURIComponent(currentUser)}`;
+
+        fetch(updateUrl, { method: "GET", redirect: "follow" })
+            .then(res => res.json())
+            .then(data => {
+                alert(data.message);
+                loadUsersList();
+            })
+            .catch(err => {
+                alert("❌ 權限更新失敗，請稍後再試");
+                loadUsersList();
+            });
+    }
+
+    // ----------------------------------------------------
+    // 讀取設備清單
+    // ----------------------------------------------------
     function changeEquipmentStatus(id, newStatus) {
         let note = "";
         if (newStatus === "維修中" || newStatus === "遺失") {
