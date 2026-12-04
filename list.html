@@ -84,16 +84,69 @@
             box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
         }
         h2 { font-size: 1.35rem; text-align: center; margin-bottom: 16px; }
+
+        /* 管理員專用：全校設備統計看板 */
+        .stats-board {
+            display: none;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .stat-box {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .stat-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.06);
+        }
+        .stat-box.active-stat {
+            border-color: var(--primary-color);
+            background: #eef2ff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
+        }
+        .stat-box.stat-borrowed.active-stat {
+            border-color: #d97706;
+            background: #fffbeb;
+        }
+        .stat-box.stat-available.active-stat {
+            border-color: #059669;
+            background: #ecfdf5;
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-sub);
+            margin-bottom: 4px;
+        }
+        .stat-num {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.2;
+        }
+        .stat-borrowed .stat-num { color: #d97706; }
+        .stat-available .stat-num { color: #059669; }
+        .stat-unit {
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-left: 2px;
+        }
         
+        /* 管理員輔助分頁（維修/遺失 與 帳號管理） */
         .filter-tabs {
             display: none;
-            flex-wrap: wrap;
             gap: 8px;
             margin-bottom: 14px;
         }
         .tab-btn {
-            flex: 1 1 45%;
-            padding: 10px 6px;
+            flex: 1;
+            padding: 9px 6px;
             border: 1px solid #d1d5db;
             background: #f9fafb;
             border-radius: 10px;
@@ -101,6 +154,7 @@
             font-weight: 600;
             cursor: pointer;
             color: var(--text-sub);
+            transition: all 0.2s;
         }
         .tab-btn.active {
             background: var(--primary-color);
@@ -164,14 +218,29 @@
 
     <h2 id="page-title">📋 借出設備清單</h2>
 
-    <div class="filter-tabs" id="admin-tabs">
-        <button class="tab-btn active" onclick="switchFilter('borrowed', this)">📤 借出中</button>
-        <button class="tab-btn" onclick="switchFilter('issue', this)">🔧 維修 / 遺失</button>
-        <button class="tab-btn" onclick="switchFilter('all', this)">📦 全部設備</button>
-        <button class="tab-btn" onclick="switchFilter('users', this)">👥 帳號管理</button>
+    <!-- 管理員專用：全校設備總數看板（點擊可即時切換下方清單） -->
+    <div class="stats-board" id="admin-stats-board">
+        <div class="stat-box active-stat" id="stat-all" onclick="selectFilter('all')">
+            <div class="stat-label">📦 所有設備</div>
+            <div class="stat-num"><span id="num-total">-</span><span class="stat-unit">件</span></div>
+        </div>
+        <div class="stat-box stat-borrowed" id="stat-borrowed" onclick="selectFilter('borrowed')">
+            <div class="stat-label">📤 已借出</div>
+            <div class="stat-num"><span id="num-borrowed">-</span><span class="stat-unit">件</span></div>
+        </div>
+        <div class="stat-box stat-available" id="stat-available" onclick="selectFilter('available')">
+            <div class="stat-label">✅ 剩餘可借</div>
+            <div class="stat-num"><span id="num-available">-</span><span class="stat-unit">件</span></div>
+        </div>
     </div>
 
-    <button class="refresh-btn" onclick="reloadCurrentTab()">🔄 重新整理清單</button>
+    <!-- 管理員輔助分頁 -->
+    <div class="filter-tabs" id="admin-tabs">
+        <button class="tab-btn" id="tab-issue" onclick="selectFilter('issue')">🔧 維修 / 遺失設備</button>
+        <button class="tab-btn" id="tab-users" onclick="selectFilter('users')">👥 帳號權限管理</button>
+    </div>
+
+    <button class="refresh-btn" onclick="reloadCurrentTab()">🔄 重新整理資料</button>
 
     <div id="list-container">
         <div class="empty-msg">資料載入中...</div>
@@ -200,7 +269,8 @@
     const currentPermission = sessionStorage.getItem("equipment_permission") || "一般";
     const lastActive = Number(sessionStorage.getItem("equipment_last_active") || 0);
 
-    let currentFilter = "borrowed";
+    // 管理員預設顯示「所有設備」，一般使用者顯示「自己借出的設備」
+    let currentFilter = currentPermission === "管理員" ? "all" : "borrowed";
 
     if (!currentUser || !currentRole || (Date.now() - lastActive > IDLE_SECONDS * 1000)) {
         logout();
@@ -214,7 +284,8 @@
             badge.innerText = `${currentRole} · 管理員`;
             badge.style.backgroundColor = "#fee2e2";
             badge.style.color = "#991b1b";
-            pageTitle.innerText = "📋 設備與帳號管理系統";
+            pageTitle.innerText = "📋 全校設備總覽與管理";
+            document.getElementById("admin-stats-board").style.display = "grid";
             document.getElementById("admin-tabs").style.display = "flex";
         } else {
             badge.innerText = currentRole;
@@ -260,10 +331,21 @@
     });
     resetIdleTimer();
 
-    function switchFilter(filterType, btnEl) {
+    // 切換上方統計卡片或輔助分頁
+    function selectFilter(filterType) {
         currentFilter = filterType;
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btnEl.classList.add('active');
+        
+        // 清除所有統計卡片與分頁的高亮狀態
+        document.querySelectorAll('.stat-box').forEach(el => el.classList.remove('active-stat'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+        // 點亮目前選中的項目
+        if (filterType === 'all') document.getElementById('stat-all').classList.add('active-stat');
+        else if (filterType === 'borrowed') document.getElementById('stat-borrowed').classList.add('active-stat');
+        else if (filterType === 'available') document.getElementById('stat-available').classList.add('active-stat');
+        else if (filterType === 'issue') document.getElementById('tab-issue').classList.add('active');
+        else if (filterType === 'users') document.getElementById('tab-users').classList.add('active');
+
         reloadCurrentTab();
     }
 
@@ -401,8 +483,16 @@
 
         fetch(fetchUrl, { method: "GET", redirect: "follow" })
             .then(res => res.json())
-            .then(data => {
-                if (!data || data.length === 0) {
+            .then(resData => {
+                // 更新管理員統計看板數字
+                if (resData.stats && currentPermission === "管理員") {
+                    document.getElementById('num-total').innerText = resData.stats.total;
+                    document.getElementById('num-borrowed').innerText = resData.stats.borrowed;
+                    document.getElementById('num-available').innerText = resData.stats.available;
+                }
+
+                const items = resData.items || [];
+                if (items.length === 0) {
                     const emptyText = currentPermission === "管理員" 
                         ? "🎉 此分類目前沒有任何設備資料！" 
                         : "🎉 你目前沒有任何借用中的設備！";
@@ -423,7 +513,7 @@
                         <tbody>
                 `;
 
-                data.forEach(item => {
+                items.forEach(item => {
                     const fullName = (item.brand ? item.brand + ' ' : '') + item.name;
                     
                     let badgeClass = 'badge-borrowed';
@@ -474,7 +564,7 @@
             })
             .catch(err => {
                 console.error(err);
-                container.innerHTML = '<div class="empty-msg" style="color:red;">❌ 載入失敗，請確認 API 網址或重新發布 GAS 新版本</div>';
+                container.innerHTML = '<div class="empty-msg" style="color:red;">❌ 載入失敗，請確認 GAS 是否已重新部署新版本</div>';
             });
     }
 
