@@ -9,73 +9,144 @@
         :root {
             --primary-color: #4f46e5;
             --success-color: #10b981;
-            --bg-color: #f3f4f6;
-            --card-bg: #ffffff;
-            --text-main: #1f2937;
+            --text-main: #111827;
             --text-sub: #6b7280;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg-color);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: radial-gradient(circle at 15% 15%, #e0e7ff 0%, transparent 45%),
+                        radial-gradient(circle at 85% 85%, #dbeafe 0%, transparent 45%),
+                        linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
             color: var(--text-main);
             display: flex;
             justify-content: center;
             align-items: flex-start;
             min-height: 100vh;
-            padding: 16px;
+            padding: 20px 16px;
         }
         .card {
-            background: var(--card-bg);
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             width: 100%;
             max-width: 480px;
-            border-radius: 16px;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
-            padding: 24px;
-            margin-top: 10px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 20px 40px -15px rgba(79, 70, 229, 0.14), 0 4px 12px rgba(0, 0, 0, 0.04);
+            padding: 26px 24px;
+            margin-top: 8px;
             text-align: center;
+            animation: fadeUp 0.45s ease-out;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
         }
         .user-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 18px;
+            padding: 10px 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
             font-size: 0.9rem;
         }
-        h2 { margin-bottom: 16px; font-size: 1.4rem; }
-        .nav-links { display: flex; gap: 10px; margin-bottom: 20px; }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .logout-btn {
+            background: #fee2e2;
+            color: #991b1b;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .logout-btn:hover { background: #fecaca; }
+
+        h2 {
+            margin-bottom: 18px;
+            font-size: 1.45rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
         .nav-btn {
             flex: 1;
-            padding: 10px;
-            border-radius: 8px;
+            padding: 11px;
+            border-radius: 12px;
             font-weight: 600;
             text-decoration: none;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             text-align: center;
+            transition: all 0.2s;
         }
-        .nav-btn.active { background-color: var(--primary-color); color: white; }
-        .nav-btn.external { background-color: #e5e7eb; color: var(--text-main); border: 1px solid #d1d5db; }
-        .mode-toggle { display: flex; background: #e5e7eb; border-radius: 10px; padding: 4px; margin-bottom: 16px; }
+        .nav-btn.active {
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+        .nav-btn.external {
+            background-color: #f1f5f9;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+        }
+        .nav-btn.external:hover {
+            background-color: #e2e8f0;
+        }
+        .mode-toggle {
+            display: flex;
+            background: #f1f5f9;
+            border-radius: 14px;
+            padding: 5px;
+            margin-bottom: 16px;
+            border: 1px solid #e2e8f0;
+        }
         .mode-btn {
-            flex: 1; padding: 10px; border: none; border-radius: 8px;
-            font-size: 0.95rem; font-weight: 600; cursor: pointer;
-            background: transparent; color: var(--text-sub);
+            flex: 1;
+            padding: 11px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: transparent;
+            color: var(--text-sub);
+            transition: all 0.2s ease;
         }
-        .mode-btn.active-borrow { background: var(--primary-color); color: white; }
-        .mode-btn.active-return { background: var(--success-color); color: white; }
+        .mode-btn.active-borrow {
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+            color: white;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+        }
+        .mode-btn.active-return {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+        }
         
         /* 歸還報修區塊樣式 */
         .report-box {
             display: none;
             background: #fef2f2;
-            border: 1px solid #fecaca;
-            border-radius: 10px;
-            padding: 12px;
+            border: 1.5px solid #fecaca;
+            border-radius: 12px;
+            padding: 12px 14px;
             margin-bottom: 16px;
             text-align: left;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
         }
         .report-box label {
             display: flex;
@@ -87,35 +158,62 @@
         }
         .report-box input[type="text"] {
             width: 100%;
-            margin-top: 8px;
-            padding: 8px 10px;
+            margin-top: 10px;
+            padding: 9px 12px;
             border: 1px solid #fca5a5;
-            border-radius: 6px;
+            border-radius: 8px;
             font-size: 0.9rem;
+            background: #ffffff;
+            outline: none;
             display: none;
         }
 
-        select { width: 100%; padding: 10px; font-size: 0.9rem; border-radius: 8px; border: 1px solid #d1d5db; margin-bottom: 16px; }
-        #reader { width: 100%; border-radius: 12px; overflow: hidden; background: #000; }
-        #result {
-            margin-top: 16px; padding: 14px; border-radius: 10px;
-            font-size: 0.95rem; font-weight: 600; white-space: pre-wrap;
-            background: #f9fafb; border: 1px solid #e5e7eb;
+        select {
+            width: 100%;
+            padding: 11px 12px;
+            font-size: 0.9rem;
+            border-radius: 12px;
+            border: 1.5px solid #e2e8f0;
+            background-color: #f8fafc;
+            color: var(--text-main);
+            margin-bottom: 16px;
+            outline: none;
         }
-        .status-loading { color: var(--primary-color); background: #eef2ff !important; }
-        .status-success { color: #065f46; background: #d1fae5 !important; }
-        .status-error { color: #991b1b; background: #fee2e2 !important; }
+        select:focus { border-color: var(--primary-color); }
+
+        #reader {
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #0f172a;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        #result {
+            margin-top: 16px;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            white-space: pre-wrap;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            line-height: 1.5;
+        }
+        .status-loading { color: var(--primary-color); background: #eef2ff !important; border-color: #c7d2fe !important; }
+        .status-success { color: #065f46; background: #d1fae5 !important; border-color: #a7f3d0 !important; }
+        .status-error { color: #991b1b; background: #fee2e2 !important; border-color: #fecaca !important; }
     </style>
 </head>
 <body>
 
 <div class="card">
     <div class="user-bar">
-        <div>
-            👤 <strong id="user-display"></strong>
-            <span id="role-badge" style="font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; font-weight: bold; margin-left: 4px;"></span>
+        <div class="user-info">
+            <span>👤</span>
+            <strong id="user-display"></strong>
+            <span id="role-badge" style="font-size: 0.75rem; padding: 3px 9px; border-radius: 999px; font-weight: 700;"></span>
         </div>
-        <button onclick="logout()" style="background: #fee2e2; color: #991b1b; border: none; padding: 5px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">登出</button>
+        <button class="logout-btn" onclick="logout()">登出</button>
     </div>
 
     <h2>📷 設備掃描借還系統</h2>
@@ -164,11 +262,9 @@
     const allowEnter = sessionStorage.getItem("allow_enter_index");
     const lastActive = Number(sessionStorage.getItem("equipment_last_active") || 0);
 
-    // 檢查登入狀態、通行證（防重開首頁網址或重新整理）、以及是否超過 2 分鐘
     if (!currentUser || !currentRole || allowEnter !== "true" || (Date.now() - lastActive > IDLE_LIMIT)) {
         logout();
     } else {
-        // 消耗一次性通行證（若下次直接重開首頁網址會被登出）
         sessionStorage.removeItem("allow_enter_index");
         sessionStorage.setItem("equipment_last_active", Date.now().toString());
 
@@ -189,7 +285,6 @@
         }
     }
 
-    // 閒置 2 分鐘自動登出計時器
     let idleTimer;
     function resetIdleTimer() {
         sessionStorage.setItem("equipment_last_active", Date.now().toString());
@@ -225,7 +320,6 @@
         document.getElementById('btn-borrow').className = mode === 'borrow' ? 'mode-btn active-borrow' : 'mode-btn';
         document.getElementById('btn-return').className = mode === 'return' ? 'mode-btn active-return' : 'mode-btn';
         
-        // 切換到歸還模式時才顯示報修勾選框
         reportBox.style.display = mode === 'return' ? 'block' : 'none';
         if (mode === 'borrow') {
             brokenCheck.checked = false;
@@ -244,7 +338,6 @@
         if (isProcessing) return;
         isProcessing = true;
 
-        // 掃描成功重置 2 分鐘閒置計時
         resetIdleTimer();
 
         let targetId = decodedText.trim();
@@ -268,7 +361,6 @@
             const isSuccess = text.includes("成功") || text.includes("完成");
             updateStatusText(text, isSuccess ? 'status-success' : 'status-error');
             
-            // 成功後重置報修勾選框，避免誤把下一台機器也報修
             if (isSuccess && isBroken) {
                 brokenCheck.checked = false;
                 toggleBrokenInput();
