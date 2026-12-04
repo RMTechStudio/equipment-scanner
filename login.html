@@ -117,7 +117,6 @@
 
 <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxj2f3CbNb0Nb1_aCvqQfeznorTDqwy7wOaTwi7wr0J_yyOCzBVelrp2yHdnmMEpSY6Ig/exec";
-    const EXPIRE_TIME = 8 * 60 * 60 * 1000;
 
     // 密碼顯示/隱藏切換
     const pwdInput = document.getElementById("password");
@@ -137,14 +136,9 @@
         }
     });
 
-    const savedUser = localStorage.getItem("equipment_user");
-    const savedTime = localStorage.getItem("equipment_login_timestamp");
-
-    if (savedUser && savedTime && (Date.now() - Number(savedTime) < EXPIRE_TIME)) {
-        window.location.href = "index.html";
-    } else {
-        localStorage.clear();
-    }
+    // 每次進入登入頁都清空舊的狀態
+    localStorage.clear();
+    sessionStorage.clear();
 
     document.getElementById("login-form").addEventListener("submit", function(e) {
         e.preventDefault();
@@ -164,10 +158,12 @@
         .then(res => res.json())
         .then(data => {
             if (data.success) {
-                localStorage.setItem("equipment_user", data.name);
-                localStorage.setItem("equipment_role", data.role);
-                localStorage.setItem("equipment_permission", data.permission);
-                localStorage.setItem("equipment_login_timestamp", Date.now().toString());
+                sessionStorage.setItem("equipment_user", data.name);
+                sessionStorage.setItem("equipment_role", data.role);
+                sessionStorage.setItem("equipment_permission", data.permission);
+                sessionStorage.setItem("equipment_last_active", Date.now().toString());
+                // 發放一次性通行證，允許進入首頁
+                sessionStorage.setItem("allow_enter_index", "true");
                 window.location.href = "index.html";
             } else {
                 msg.innerText = data.message || "登入失敗";
