@@ -53,11 +53,40 @@
             border: 1px solid #e2e8f0;
             border-radius: 14px;
             font-size: 0.9rem;
+            gap: 8px;
         }
         .user-info {
             display: flex;
             align-items: center;
             gap: 6px;
+            flex-wrap: wrap;
+        }
+        .right-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        /* 倒數計時器徽章樣式 */
+        .timer-badge {
+            font-variant-numeric: tabular-nums;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 5px 9px;
+            border-radius: 8px;
+            background: #eef2ff;
+            color: var(--primary-color);
+            border: 1px solid #c7d2fe;
+            transition: all 0.2s;
+        }
+        .timer-badge.warning {
+            background: #fef2f2;
+            color: #dc2626;
+            border-color: #fecaca;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.55; }
         }
         .logout-btn {
             background: #fee2e2;
@@ -69,6 +98,7 @@
             font-weight: 600;
             cursor: pointer;
             transition: background-color 0.2s;
+            white-space: nowrap;
         }
         .logout-btn:hover { background: #fecaca; }
 
@@ -137,7 +167,6 @@
             box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
         }
         
-        /* 歸還報修區塊樣式 */
         .report-box {
             display: none;
             background: #fef2f2;
@@ -213,7 +242,10 @@
             <strong id="user-display"></strong>
             <span id="role-badge" style="font-size: 0.75rem; padding: 3px 9px; border-radius: 999px; font-weight: 700;"></span>
         </div>
-        <button class="logout-btn" onclick="logout()">登出</button>
+        <div class="right-controls">
+            <span id="idle-countdown" class="timer-badge" title="閒置自動登出倒數">⏱️ 02:00</span>
+            <button class="logout-btn" onclick="logout()">登出</button>
+        </div>
     </div>
 
     <h2>📷 設備掃描借還系統</h2>
@@ -228,7 +260,6 @@
         <button id="btn-return" class="mode-btn" onclick="setMode('return')">📥 設備歸還</button>
     </div>
 
-    <!-- 歸還時顯示的異常報修選項 -->
     <div class="report-box" id="report-box">
         <label>
             <input type="checkbox" id="broken-check" onchange="toggleBrokenInput()">
@@ -247,7 +278,7 @@
 
 <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxj2f3CbNb0Nb1_aCvqQfeznorTDqwy7wOaTwi7wr0J_yyOCzBVelrp2yHdnmMEpSY6Ig/exec";
-    const IDLE_LIMIT = 2 * 60 * 1000; // 2 分鐘閒置自動登出
+    const IDLE_SECONDS = 120; // 2 分鐘 = 120 秒
 
     function logout(reasonMsg) {
         sessionStorage.clear();
@@ -262,7 +293,7 @@
     const allowEnter = sessionStorage.getItem("allow_enter_index");
     const lastActive = Number(sessionStorage.getItem("equipment_last_active") || 0);
 
-    if (!currentUser || !currentRole || allowEnter !== "true" || (Date.now() - lastActive > IDLE_LIMIT)) {
+    if (!currentUser || !currentRole || allowEnter !== "true" || (Date.now() - lastActive > IDLE_SECONDS * 1000)) {
         logout();
     } else {
         sessionStorage.removeItem("allow_enter_index");
@@ -285,14 +316,37 @@
         }
     }
 
-    let idleTimer;
+    // 即時倒數秒數邏輯
+    let remainingSeconds = IDLE_SECONDS;
+    const countdownEl = document.getElementById("idle-countdown");
+
+    function updateCountdownDisplay() {
+        const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+        const secs = String(remainingSeconds % 60).padStart(2, '0');
+        countdownEl.innerText = `⏱️ ${mins}:${secs}`;
+        
+        if (remainingSeconds <= 30) {
+            countdownEl.classList.add("warning");
+        } else {
+            countdownEl.classList.remove("warning");
+        }
+    }
+
     function resetIdleTimer() {
         sessionStorage.setItem("equipment_last_active", Date.now().toString());
-        clearTimeout(idleTimer);
-        idleTimer = setTimeout(() => {
-            logout("⏰ 閒置已超過 2 分鐘，系統已自動登出！");
-        }, IDLE_LIMIT);
+        remainingSeconds = IDLE_SECONDS;
+        updateCountdownDisplay();
     }
+
+    // 每秒倒數一次
+    setInterval(() => {
+        remainingSeconds--;
+        if (remainingSeconds <= 0) {
+            logout("⏰ 閒置已超過 2 分鐘，系統已自動登出！");
+        } else {
+            updateCountdownDisplay();
+        }
+    }, 1000);
 
     ["click", "touchstart", "mousemove", "keydown", "scroll"].forEach(evt => {
         document.addEventListener(evt, resetIdleTimer, { passive: true });
