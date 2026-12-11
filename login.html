@@ -101,17 +101,13 @@
             outline: none;
             transition: all 0.2s ease;
         }
-        input.pwd-input {
-            padding-right: 44px;
-        }
+        input.pwd-input { padding-right: 44px; }
         input:focus {
             background-color: #ffffff;
             border-color: var(--primary-color);
             box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
         }
-        .input-wrapper:focus-within .input-icon {
-            color: var(--primary-color);
-        }
+        .input-wrapper:focus-within .input-icon { color: var(--primary-color); }
         .toggle-eye {
             position: absolute;
             right: 12px;
@@ -149,9 +145,6 @@
             transform: translateY(-1px);
             box-shadow: 0 12px 20px -4px rgba(79, 70, 229, 0.45);
         }
-        button[type="submit"]:active:not(:disabled) {
-            transform: translateY(0);
-        }
         button[type="submit"]:disabled {
             background: #9ca3af;
             box-shadow: none;
@@ -182,9 +175,7 @@
             border-radius: 6px;
             transition: background-color 0.2s;
         }
-        .register-box a:hover {
-            background-color: #eef2ff;
-        }
+        .register-box a:hover { background-color: #eef2ff; }
     </style>
 </head>
 <body>
@@ -269,7 +260,7 @@
 
     document.getElementById("login-form").addEventListener("submit", function(e) {
         e.preventDefault();
-        const username = document.getElementById("username").value;
+        const username = document.getElementById("username").value.trim();
         const password = pwdInput.value;
         const btn = document.getElementById("submit-btn");
         const msg = document.getElementById("msg");
@@ -285,6 +276,7 @@
         .then(res => res.json())
         .then(data => {
             if (data.success) {
+                sessionStorage.setItem("equipment_account", data.username || username);
                 sessionStorage.setItem("equipment_user", data.name);
                 sessionStorage.setItem("equipment_role", data.role);
                 sessionStorage.setItem("equipment_permission", data.permission);
