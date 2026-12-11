@@ -3,140 +3,280 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>建立帳號 - 設備借還系統</title>
+    <title>建立帳號 - 智慧設備借還系統</title>
     <style>
         :root {
             --primary-color: #4f46e5;
-            --bg-color: #f3f4f6;
-            --card-bg: #ffffff;
-            --text-main: #1f2937;
+            --primary-hover: #4338ca;
+            --text-main: #111827;
+            --text-sub: #6b7280;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg-color);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: radial-gradient(circle at 15% 15%, #e0e7ff 0%, transparent 45%),
+                        radial-gradient(circle at 85% 85%, #dbeafe 0%, transparent 45%),
+                        linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
             color: var(--text-main);
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            padding: 16px;
+            padding: 20px;
         }
         .card {
-            background: var(--card-bg);
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             width: 100%;
-            max-width: 400px;
-            border-radius: 16px;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
-            padding: 32px 24px;
+            max-width: 420px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 20px 40px -15px rgba(79, 70, 229, 0.15), 0 4px 12px rgba(0, 0, 0, 0.04);
+            padding: 36px 32px;
             text-align: center;
+            animation: fadeUp 0.5s ease-out;
         }
-        h2 { margin-bottom: 24px; font-size: 1.5rem; }
-        .input-group { margin-bottom: 16px; text-align: left; }
-        label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; color: #4b5563; }
-        .hint { font-size: 0.78rem; color: #6b7280; margin-top: 4px; display: block; }
-        .password-wrapper {
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .logo-badge {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.4);
+            color: white;
+        }
+        h2 {
+            font-size: 1.55rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-sub);
+            margin-bottom: 24px;
+        }
+        .input-group {
+            margin-bottom: 16px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+        .input-wrapper {
             position: relative;
             display: flex;
             align-items: center;
         }
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            color: #9ca3af;
+            display: flex;
+            align-items: center;
+            pointer-events: none;
+            transition: color 0.2s;
+        }
         input, select {
             width: 100%;
-            padding: 12px;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-            font-size: 1rem;
+            padding: 12px 14px 12px 42px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 0.96rem;
+            background-color: #f9fafb;
+            color: var(--text-main);
             outline: none;
-            background-color: #fff;
+            transition: all 0.2s ease;
         }
-        .password-wrapper input {
+        input.pwd-input {
             padding-right: 44px;
         }
-        input:focus, select:focus { border-color: var(--primary-color); }
+        input:focus, select:focus {
+            background-color: #ffffff;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+        }
+        .input-wrapper:focus-within .input-icon {
+            color: var(--primary-color);
+        }
         .toggle-eye {
             position: absolute;
             right: 12px;
             background: none;
             border: none;
-            width: auto;
-            padding: 4px;
-            margin: 0;
+            padding: 6px;
             cursor: pointer;
-            color: #6b7280;
+            color: #9ca3af;
             display: flex;
             align-items: center;
             justify-content: center;
+            border-radius: 8px;
+            transition: color 0.2s, background-color 0.2s;
         }
-        .toggle-eye:hover { color: var(--primary-color); }
+        .toggle-eye:hover {
+            color: var(--primary-color);
+            background-color: #eef2ff;
+        }
         button[type="submit"] {
             width: 100%;
-            padding: 12px;
-            background-color: var(--primary-color);
+            padding: 14px;
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: 12px;
             font-size: 1rem;
             font-weight: 600;
+            letter-spacing: 0.03em;
             cursor: pointer;
             margin-top: 8px;
+            box-shadow: 0 8px 16px -4px rgba(79, 70, 229, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s;
         }
-        button[type="submit"]:disabled { background-color: #9ca3af; cursor: not-allowed; }
-        #msg { margin-top: 16px; font-size: 0.9rem; font-weight: 600; min-height: 20px; }
-        .login-link {
-            display: inline-block;
-            margin-top: 20px;
-            font-size: 0.9rem;
-            color: var(--primary-color);
-            text-decoration: none;
+        button[type="submit"]:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 20px -4px rgba(79, 70, 229, 0.45);
+        }
+        button[type="submit"]:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        button[type="submit"]:disabled {
+            background: #9ca3af;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+        #msg {
+            margin-top: 14px;
+            font-size: 0.88rem;
             font-weight: 600;
+            color: #ef4444;
+            min-height: 20px;
         }
-        .login-link:hover { text-decoration: underline; }
+        .divider {
+            height: 1px;
+            background: #f3f4f6;
+            margin: 20px 0 16px;
+        }
+        .login-box {
+            font-size: 0.9rem;
+            color: var(--text-sub);
+        }
+        .login-box a {
+            color: var(--primary-color);
+            font-weight: 600;
+            text-decoration: none;
+            margin-left: 4px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+        .login-box a:hover {
+            background-color: #eef2ff;
+        }
     </style>
 </head>
 <body>
 
 <div class="card">
-    <h2>📝 建立新帳號</h2>
+    <div class="logo-badge">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="8.5" cy="7" r="4"></circle>
+            <line x1="20" y1="8" x2="20" y2="14"></line>
+            <line x1="23" y1="11" x2="17" y2="11"></line>
+        </svg>
+    </div>
+    <h2>建立新帳號</h2>
+    <p class="subtitle">註冊後即可進行設備掃描借還與查詢</p>
+
     <form id="register-form">
         <div class="input-group">
-            <label for="username">帳號</label>
-            <input type="text" id="username" required pattern="[A-Za-z0-9]+" title="帳號只能輸入英文字母或數字" placeholder="請設定英文或數字帳號">
-            <span class="hint">※ 僅限英文字母與數字（不可包含符號或空白）</span>
+            <label for="username">登入帳號</label>
+            <div class="input-wrapper">
+                <span class="input-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </span>
+                <input type="text" id="username" required placeholder="僅限英文字母或數字" autocomplete="username">
+            </div>
         </div>
+
         <div class="input-group">
-            <label for="password">密碼</label>
-            <div class="password-wrapper">
-                <input type="password" id="password" required minlength="6" pattern="[A-Za-z0-9]{6,}" title="密碼只能輸入英文字母或數字，且至少 6 個字" placeholder="請設定英文或數字密碼（至少 6 碼）">
+            <label for="password">設定密碼</label>
+            <div class="input-wrapper">
+                <span class="input-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                </span>
+                <input type="password" id="password" class="pwd-input" required placeholder="英數字至少 6 碼" autocomplete="new-password">
                 <button type="button" class="toggle-eye" id="toggle-pwd" aria-label="顯示或隱藏密碼">
-                    <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
                         <line x1="1" y1="1" x2="23" y2="23"></line>
                     </svg>
                 </button>
             </div>
-            <span class="hint">※ 僅限英文字母與數字，長度至少 6 個字</span>
         </div>
+
         <div class="input-group">
             <label for="name">真實姓名</label>
-            <input type="text" id="name" required placeholder="請輸入姓名（借用紀錄顯示用）">
+            <div class="input-wrapper">
+                <span class="input-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                        <line x1="7" y1="9" x2="17" y2="9"></line>
+                        <line x1="7" y1="13" x2="13" y2="13"></line>
+                    </svg>
+                </span>
+                <input type="text" id="name" required placeholder="請輸入您的姓名（借還紀錄顯示用）">
+            </div>
         </div>
+
         <div class="input-group">
-            <label for="role">身分別</label>
-            <select id="role" required>
-                <option value="學生">學生</option>
-                <option value="老師">老師</option>
-            </select>
+            <label for="role">身分選擇</label>
+            <div class="input-wrapper">
+                <span class="input-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                        <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                    </svg>
+                </span>
+                <select id="role">
+                    <option value="學生">學生</option>
+                    <option value="老師">老師</option>
+                </select>
+            </div>
         </div>
-        <button type="submit" id="submit-btn">確認註冊</button>
+
+        <button type="submit" id="submit-btn">立即建立帳號</button>
     </form>
+
     <div id="msg"></div>
-    <a href="login.html" class="login-link">已有帳號？返回登入頁面</a>
+    <div class="divider"></div>
+    <div class="login-box">
+        已經有帳號了嗎？<a href="login.html">← 返回系統登入</a>
+    </div>
 </div>
 
 <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxj2f3CbNb0Nb1_aCvqQfeznorTDqwy7wOaTwi7wr0J_yyOCzBVelrp2yHdnmMEpSY6Ig/exec";
 
-    // 密碼顯示/隱藏切換
     const pwdInput = document.getElementById("password");
     const toggleBtn = document.getElementById("toggle-pwd");
     const eyeIcon = document.getElementById("eye-icon");
@@ -160,18 +300,17 @@
         const password = pwdInput.value.trim();
         const name = document.getElementById("name").value.trim();
         const role = document.getElementById("role").value;
-        
         const btn = document.getElementById("submit-btn");
         const msg = document.getElementById("msg");
 
         if (!/^[A-Za-z0-9]+$/.test(username)) {
             msg.style.color = "#ef4444";
-            msg.innerText = "❌ 帳號只能輸入英文字母或數字！";
+            msg.innerText = "帳號只能使用英文字母或數字！";
             return;
         }
         if (!/^[A-Za-z0-9]{6,}$/.test(password)) {
             msg.style.color = "#ef4444";
-            msg.innerText = "❌ 密碼只能輸入英文字母或數字，且至少 6 個字！";
+            msg.innerText = "密碼只能使用英文字母或數字，且至少需要 6 個字！";
             return;
         }
 
@@ -179,17 +318,17 @@
         btn.innerText = "建立帳號中...";
         msg.innerText = "";
 
-        const reqUrl = `${API_URL}?action=register&username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&name=${encodeURIComponent(name)}&role=${encodeURIComponent(role)}`;
+        const url = `${API_URL}?action=register&username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&name=${encodeURIComponent(name)}&role=${encodeURIComponent(role)}`;
 
-        fetch(reqUrl, {
+        fetch(url, {
             method: "GET",
             redirect: "follow"
         })
         .then(res => res.json())
         .then(data => {
             if (data.success) {
-                msg.style.color = "#10b981";
-                msg.innerText = data.message + " 2 秒後自動跳轉至登入頁...";
+                msg.style.color = "#059669";
+                msg.innerText = data.message + "（2 秒後自動跳轉登入頁）";
                 setTimeout(() => {
                     window.location.href = "login.html";
                 }, 2000);
@@ -197,14 +336,14 @@
                 msg.style.color = "#ef4444";
                 msg.innerText = data.message || "註冊失敗";
                 btn.disabled = false;
-                btn.innerText = "確認註冊";
+                btn.innerText = "立即建立帳號";
             }
         })
         .catch(err => {
             msg.style.color = "#ef4444";
             msg.innerText = "系統連線錯誤，請稍後再試";
             btn.disabled = false;
-            btn.innerText = "確認註冊";
+            btn.innerText = "立即建立帳號";
         });
     });
 </script>
