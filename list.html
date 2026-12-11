@@ -30,7 +30,7 @@
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             width: 100%;
-            max-width: 680px;
+            max-width: 720px;
             border-radius: 24px;
             border: 1px solid rgba(255, 255, 255, 0.85);
             box-shadow: 0 20px 40px -15px rgba(79, 70, 229, 0.14), 0 4px 12px rgba(0, 0, 0, 0.04);
@@ -48,7 +48,18 @@
             border-radius: 14px;
             font-size: 0.9rem;
             gap: 8px;
+            flex-wrap: wrap;
         }
+        .user-profile-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+        }
+        .user-profile-btn:hover { background-color: #e0e7ff; }
         .right-controls {
             display: flex;
             align-items: center;
@@ -90,7 +101,7 @@
             display: none;
             grid-template-columns: repeat(3, 1fr);
             gap: 10px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
         .stat-box {
             background: #f8fafc;
@@ -110,43 +121,23 @@
             background: #eef2ff;
             box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
         }
-        .stat-box.stat-borrowed.active-stat {
-            border-color: #d97706;
-            background: #fffbeb;
-        }
-        .stat-box.stat-available.active-stat {
-            border-color: #059669;
-            background: #ecfdf5;
-        }
-        .stat-label {
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: var(--text-sub);
-            margin-bottom: 4px;
-        }
-        .stat-num {
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: var(--text-main);
-            line-height: 1.2;
-        }
+        .stat-box.stat-borrowed.active-stat { border-color: #d97706; background: #fffbeb; }
+        .stat-box.stat-available.active-stat { border-color: #059669; background: #ecfdf5; }
+        .stat-label { font-size: 0.8rem; font-weight: 600; color: var(--text-sub); margin-bottom: 4px; }
+        .stat-num { font-size: 1.5rem; font-weight: 800; color: var(--text-main); line-height: 1.2; }
         .stat-borrowed .stat-num { color: #d97706; }
         .stat-available .stat-num { color: #059669; }
-        .stat-unit {
-            font-size: 0.78rem;
-            font-weight: 600;
-            margin-left: 2px;
-        }
+        .stat-unit { font-size: 0.78rem; font-weight: 600; margin-left: 2px; }
         
-        /* 管理員輔助分頁（維修/遺失 與 帳號管理） */
+        /* 管理員功能分頁（2x2 網格適應手機與電腦） */
         .filter-tabs {
             display: none;
+            grid-template-columns: repeat(2, 1fr);
             gap: 8px;
             margin-bottom: 14px;
         }
         .tab-btn {
-            flex: 1;
-            padding: 9px 6px;
+            padding: 10px 8px;
             border: 1px solid #d1d5db;
             background: #f9fafb;
             border-radius: 10px;
@@ -168,11 +159,22 @@
             border-radius: 10px; font-size: 0.9rem; font-weight: 600;
             cursor: pointer; margin-bottom: 16px;
         }
-        .equipment-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
-        .equipment-table th, .equipment-table td { padding: 12px 8px; border-bottom: 1px solid #e5e7eb; vertical-align: middle; }
+        .search-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            margin-bottom: 14px;
+            outline: none;
+        }
+        .search-input:focus { border-color: var(--primary-color); }
+
+        .equipment-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem; }
+        .equipment-table th, .equipment-table td { padding: 11px 8px; border-bottom: 1px solid #e5e7eb; vertical-align: middle; }
         .equipment-table th { background-color: #f9fafb; color: var(--text-sub); }
         
-        .badge { display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; }
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
         .badge-borrowed { background-color: #fef3c7; color: #92400e; }
         .badge-available { background-color: #d1fae5; color: #065f46; }
         .badge-repair { background-color: #fee2e2; color: #991b1b; }
@@ -195,6 +197,85 @@
         .btn-lost { background-color: #4b5563; color: white; }
         .btn-admin { background-color: #4f46e5; color: white; }
 
+        /* 新增設備建檔表單與 QR Code 預覽區 */
+        .add-form-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: left;
+        }
+        .form-row { margin-bottom: 14px; }
+        .form-row label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: #374151; }
+        .form-row input {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .form-row input:focus { border-color: var(--primary-color); }
+        .submit-add-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .qr-preview-card {
+            margin-top: 18px;
+            padding: 18px;
+            background: white;
+            border: 1.5px dashed #a5b4fc;
+            border-radius: 14px;
+            text-align: center;
+        }
+        .qr-preview-card img {
+            width: 180px;
+            height: 180px;
+            margin: 10px auto;
+            display: block;
+            border: 1px solid #e5e7eb;
+            padding: 6px;
+            border-radius: 8px;
+        }
+
+        /* 修改密碼彈出視窗 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .modal-box {
+            background: white;
+            width: 100%;
+            max-width: 380px;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2);
+        }
+        .modal-box h3 { font-size: 1.2rem; margin-bottom: 14px; text-align: center; }
+        .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+        .modal-actions button {
+            flex: 1;
+            padding: 11px;
+            border-radius: 10px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+
         .empty-msg { text-align: center; color: var(--text-sub); padding: 30px 0; }
     </style>
 </head>
@@ -202,9 +283,11 @@
 
 <div class="card">
     <div class="user-bar">
-        <div>
-            👤 <strong id="user-display"></strong>
-            <span id="role-badge" style="font-size: 0.75rem; padding: 3px 9px; border-radius: 999px; font-weight: 700; margin-left: 4px;"></span>
+        <div class="user-profile-btn" onclick="openPwdModal()" title="點擊修改個人密碼">
+            <span>👤</span>
+            <strong id="user-display"></strong>
+            <span style="font-size: 0.78rem; color: #4f46e5; font-weight: 600;">✎ 改密碼</span>
+            <span id="role-badge" style="font-size: 0.75rem; padding: 3px 9px; border-radius: 999px; font-weight: 700; margin-left: 2px;"></span>
         </div>
         <div class="right-controls">
             <span id="idle-countdown" class="timer-badge" title="閒置自動登出倒數">⏱️ 02:00</span>
@@ -218,7 +301,7 @@
 
     <h2 id="page-title">📋 借出設備清單</h2>
 
-    <!-- 管理員專用：全校設備總數看板（點擊可即時切換下方清單） -->
+    <!-- 管理員專用：全校設備總數看板 -->
     <div class="stats-board" id="admin-stats-board">
         <div class="stat-box active-stat" id="stat-all" onclick="selectFilter('all')">
             <div class="stat-label">📦 所有設備</div>
@@ -234,16 +317,38 @@
         </div>
     </div>
 
-    <!-- 管理員輔助分頁 -->
+    <!-- 管理員功能分頁 -->
     <div class="filter-tabs" id="admin-tabs">
         <button class="tab-btn" id="tab-issue" onclick="selectFilter('issue')">🔧 維修 / 遺失設備</button>
+        <button class="tab-btn" id="tab-add" onclick="selectFilter('add')">➕ 新增設備建檔</button>
+        <button class="tab-btn" id="tab-logs" onclick="selectFilter('logs')">📜 歷史借還紀錄</button>
         <button class="tab-btn" id="tab-users" onclick="selectFilter('users')">👥 帳號權限管理</button>
     </div>
 
-    <button class="refresh-btn" onclick="reloadCurrentTab()">🔄 重新整理資料</button>
+    <button class="refresh-btn" id="refresh-btn" onclick="reloadCurrentTab()">🔄 重新整理資料</button>
 
     <div id="list-container">
         <div class="empty-msg">資料載入中...</div>
+    </div>
+</div>
+
+<!-- 個人修改密碼彈窗 -->
+<div class="modal-overlay" id="pwd-modal">
+    <div class="modal-box">
+        <h3>🔑 修改個人密碼</h3>
+        <div class="form-row">
+            <label for="old-pwd">目前舊密碼</label>
+            <input type="password" id="old-pwd" placeholder="請輸入舊密碼">
+        </div>
+        <div class="form-row">
+            <label for="new-pwd">設定新密碼</label>
+            <input type="password" id="new-pwd" placeholder="英數字至少 6 碼（保留前導 0）">
+        </div>
+        <div id="pwd-msg" style="font-size: 0.85rem; font-weight: 600; color: #ef4444; min-height: 20px; text-align: center;"></div>
+        <div class="modal-actions">
+            <button type="button" style="background: #e5e7eb; color: #374151;" onclick="closePwdModal()">取消</button>
+            <button type="button" id="save-pwd-btn" style="background: #4f46e5; color: white;" onclick="submitChangePassword()">確認修改</button>
+        </div>
     </div>
 </div>
 
@@ -264,13 +369,14 @@
         window.location.href = "index.html";
     }
 
+    const currentAccount = sessionStorage.getItem("equipment_account") || "";
     const currentUser = sessionStorage.getItem("equipment_user");
     const currentRole = sessionStorage.getItem("equipment_role");
     const currentPermission = sessionStorage.getItem("equipment_permission") || "一般";
     const lastActive = Number(sessionStorage.getItem("equipment_last_active") || 0);
 
-    // 管理員預設顯示「所有設備」，一般使用者顯示「自己借出的設備」
     let currentFilter = currentPermission === "管理員" ? "all" : "borrowed";
+    let cachedLogs = [];
 
     if (!currentUser || !currentRole || (Date.now() - lastActive > IDLE_SECONDS * 1000)) {
         logout();
@@ -286,7 +392,7 @@
             badge.style.color = "#991b1b";
             pageTitle.innerText = "📋 全校設備總覽與管理";
             document.getElementById("admin-stats-board").style.display = "grid";
-            document.getElementById("admin-tabs").style.display = "flex";
+            document.getElementById("admin-tabs").style.display = "grid";
         } else {
             badge.innerText = currentRole;
             badge.style.backgroundColor = "#e0e7ff";
@@ -304,11 +410,8 @@
         const secs = String(remainingSeconds % 60).padStart(2, '0');
         countdownEl.innerText = `⏱️ ${mins}:${secs}`;
         
-        if (remainingSeconds <= 30) {
-            countdownEl.classList.add("warning");
-        } else {
-            countdownEl.classList.remove("warning");
-        }
+        if (remainingSeconds <= 30) countdownEl.classList.add("warning");
+        else countdownEl.classList.remove("warning");
     }
 
     function resetIdleTimer() {
@@ -331,32 +434,254 @@
     });
     resetIdleTimer();
 
-    // 切換上方統計卡片或輔助分頁
+    // ----------------------------------------------------
+    // 個人修改密碼功能
+    // ----------------------------------------------------
+    function openPwdModal() {
+        document.getElementById("old-pwd").value = "";
+        document.getElementById("new-pwd").value = "";
+        document.getElementById("pwd-msg").innerText = "";
+        document.getElementById("pwd-modal").style.display = "flex";
+    }
+
+    function closePwdModal() {
+        document.getElementById("pwd-modal").style.display = "none";
+    }
+
+    function submitChangePassword() {
+        const oldPwd = document.getElementById("old-pwd").value.trim();
+        const newPwd = document.getElementById("new-pwd").value.trim();
+        const msgEl = document.getElementById("pwd-msg");
+        const btn = document.getElementById("save-pwd-btn");
+
+        if (!oldPwd || !newPwd) {
+            msgEl.innerText = "請完整輸入舊密碼與新密碼！";
+            return;
+        }
+        if (!/^[A-Za-z0-9]{6,}$/.test(newPwd)) {
+            msgEl.innerText = "新密碼僅限英數字，且至少需 6 個字！";
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "更新中...";
+        msgEl.innerText = "";
+
+        const url = `${API_URL}?action=changePassword&username=${encodeURIComponent(currentAccount)}&name=${encodeURIComponent(currentUser)}&oldPassword=${encodeURIComponent(oldPwd)}&newPassword=${encodeURIComponent(newPwd)}`;
+
+        fetch(url, { method: "GET", redirect: "follow" })
+            .then(res => res.json())
+            .then(data => {
+                btn.disabled = false;
+                btn.innerText = "確認修改";
+                if (data.success) {
+                    closePwdModal();
+                    logout(data.message);
+                } else {
+                    msgEl.innerText = data.message || "修改失敗";
+                }
+            })
+            .catch(err => {
+                btn.disabled = false;
+                btn.innerText = "確認修改";
+                msgEl.innerText = "連線失敗，請稍後再試";
+            });
+    }
+
+    // ----------------------------------------------------
+    // 分頁切換邏輯
+    // ----------------------------------------------------
     function selectFilter(filterType) {
         currentFilter = filterType;
         
-        // 清除所有統計卡片與分頁的高亮狀態
         document.querySelectorAll('.stat-box').forEach(el => el.classList.remove('active-stat'));
         document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
 
-        // 點亮目前選中的項目
         if (filterType === 'all') document.getElementById('stat-all').classList.add('active-stat');
         else if (filterType === 'borrowed') document.getElementById('stat-borrowed').classList.add('active-stat');
         else if (filterType === 'available') document.getElementById('stat-available').classList.add('active-stat');
         else if (filterType === 'issue') document.getElementById('tab-issue').classList.add('active');
+        else if (filterType === 'add') document.getElementById('tab-add').classList.add('active');
+        else if (filterType === 'logs') document.getElementById('tab-logs').classList.add('active');
         else if (filterType === 'users') document.getElementById('tab-users').classList.add('active');
 
+        document.getElementById('refresh-btn').style.display = (filterType === 'add') ? 'none' : 'block';
         reloadCurrentTab();
     }
 
     function reloadCurrentTab() {
-        if (currentFilter === 'users' && currentPermission === '管理員') {
-            loadUsersList();
-        } else {
-            loadBorrowedList();
+        if (currentPermission === '管理員') {
+            if (currentFilter === 'users') return loadUsersList();
+            if (currentFilter === 'logs') return loadLogsList();
+            if (currentFilter === 'add') return renderAddEquipmentForm();
+        }
+        loadBorrowedList();
+    }
+
+    // ----------------------------------------------------
+    // 管理員：新增設備建檔與 QR Code 生成
+    // ----------------------------------------------------
+    function renderAddEquipmentForm() {
+        const container = document.getElementById('list-container');
+        container.innerHTML = `
+            <div class="add-form-box">
+                <h3 style="margin-bottom: 14px; font-size: 1.1rem;">➕ 新增設備建檔小工具</h3>
+                <div class="form-row">
+                    <label for="new-eq-id">設備編號 (ID) *</label>
+                    <input type="text" id="new-eq-id" placeholder="例如：IPAD-06 或 NB-12（不可與現有重複）">
+                </div>
+                <div class="form-row">
+                    <label for="new-eq-name">設備名稱 *</label>
+                    <input type="text" id="new-eq-name" placeholder="例如：教學用平板 6 號">
+                </div>
+                <div class="form-row">
+                    <label for="new-eq-brand">廠牌 / 型號（選填）</label>
+                    <input type="text" id="new-eq-brand" placeholder="例如：Apple iPad 10">
+                </div>
+                <button class="submit-add-btn" id="submit-add-eq" onclick="submitNewEquipment()">確認新增並產生 QR Code</button>
+                <div id="qr-result-area"></div>
+            </div>
+        `;
+    }
+
+    function submitNewEquipment() {
+        const eqId = document.getElementById('new-eq-id').value.trim();
+        const eqName = document.getElementById('new-eq-name').value.trim();
+        const eqBrand = document.getElementById('new-eq-brand').value.trim();
+        const btn = document.getElementById('submit-add-eq');
+        const resultArea = document.getElementById('qr-result-area');
+
+        if (!eqId || !eqName) {
+            alert("請填寫設備編號 (ID) 與設備名稱！");
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "建檔寫入試算表中...";
+
+        const url = `${API_URL}?action=addEquipment&permission=${encodeURIComponent(currentPermission)}&id=${encodeURIComponent(eqId)}&name=${encodeURIComponent(eqName)}&brand=${encodeURIComponent(eqBrand)}&user=${encodeURIComponent(currentUser)}`;
+
+        fetch(url, { method: "GET", redirect: "follow" })
+            .then(res => res.json())
+            .then(data => {
+                btn.disabled = false;
+                btn.innerText = "確認新增並產生 QR Code";
+
+                if (data.success) {
+                    document.getElementById('new-eq-id').value = "";
+                    document.getElementById('new-eq-name').value = "";
+                    document.getElementById('new-eq-brand').value = "";
+
+                    resultArea.innerHTML = `
+                        <div class="qr-preview-card">
+                            <div style="color: #065f46; font-weight: 700; margin-bottom: 6px;">${data.message}</div>
+                            <div style="font-size: 0.85rem; color: #4b5563;">試算表已同步填入 QR Code 公式，可直接長按或點擊下方開啟大圖列印：</div>
+                            <img src="${data.qrUrl}" alt="QR Code">
+                            <div style="font-weight: 700; margin-bottom: 8px;">${data.id}（${data.brand ? data.brand + ' ' : ''}${data.name}）</div>
+                            <a href="${data.qrUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block; padding: 7px 14px; background:#eef2ff; color:#4f46e5; border-radius:8px; text-decoration:none; font-size:0.85rem; font-weight:600;">🖨️ 開啟高畫質 QR Code 圖片 ↗</a>
+                        </div>
+                    `;
+                } else {
+                    alert(data.message || "新增失敗");
+                }
+            })
+            .catch(err => {
+                btn.disabled = false;
+                btn.innerText = "確認新增並產生 QR Code";
+                alert("❌ 連線失敗，請稍後再試");
+            });
+    }
+
+    // ----------------------------------------------------
+    // 管理員：歷史借還紀錄查詢 (Borrow_Logs)
+    // ----------------------------------------------------
+    function loadLogsList() {
+        const container = document.getElementById('list-container');
+        container.innerHTML = '<div class="empty-msg">載入歷史紀錄中...</div>';
+
+        const fetchUrl = `${API_URL}?action=getLogs&permission=${encodeURIComponent(currentPermission)}`;
+
+        fetch(fetchUrl, { method: "GET", redirect: "follow" })
+            .then(res => res.json())
+            .then(logs => {
+                cachedLogs = logs || [];
+                renderFilteredLogs("");
+            })
+            .catch(err => {
+                console.error(err);
+                container.innerHTML = '<div class="empty-msg" style="color:red;">❌ 載入紀錄失敗，請確認 GAS 已發布新版本</div>';
+            });
+    }
+
+    function renderFilteredLogs(keyword) {
+        const container = document.getElementById('list-container');
+        const kw = keyword.trim().toLowerCase();
+
+        const filtered = cachedLogs.filter(item => 
+            !kw ||
+            item.eqId.toLowerCase().includes(kw) ||
+            item.eqName.toLowerCase().includes(kw) ||
+            item.user.toLowerCase().includes(kw) ||
+            item.action.toLowerCase().includes(kw)
+        );
+
+        let searchHtml = `<input type="text" class="search-input" placeholder="🔍 搜尋設備編號、名稱、操作人或動作（如：報修、借出）..." value="${keyword}" oninput="renderFilteredLogs(this.value)">`;
+
+        if (filtered.length === 0) {
+            container.innerHTML = searchHtml + '<div class="empty-msg">找不到符合條件的歷史紀錄</div>';
+            return;
+        }
+
+        let tableHtml = `
+            <table class="equipment-table">
+                <thead>
+                    <tr>
+                        <th>時間 / 動作</th>
+                        <th>設備資訊</th>
+                        <th>操作人</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        filtered.forEach(log => {
+            let badgeClass = 'badge-borrowed';
+            if (log.action.includes('歸還') && !log.action.includes('報修')) badgeClass = 'badge-available';
+            else if (log.action.includes('報修') || log.action.includes('維修') || log.action.includes('停權')) badgeClass = 'badge-repair';
+            else if (log.action.includes('新增') || log.action.includes('修復')) badgeClass = 'badge-admin';
+
+            tableHtml += `
+                <tr>
+                    <td>
+                        <span class="badge ${badgeClass}">${log.action}</span>
+                        <div style="font-size:0.78rem; color:#6b7280; margin-top:4px;">${log.time}</div>
+                    </td>
+                    <td>
+                        <b>${log.eqId}</b>
+                        <div style="font-size:0.84rem;">${log.eqName}</div>
+                    </td>
+                    <td>
+                        <div>${log.user}</div>
+                        <div style="font-size:0.78rem; color:#6b7280;">${log.role}</div>
+                    </td>
+                </tr>
+            `;
+        });
+
+        tableHtml += '</tbody></table>';
+        container.innerHTML = searchHtml + tableHtml;
+        
+        // 保持輸入框焦點與游標位置
+        const inputEl = container.querySelector('.search-input');
+        if (inputEl && keyword) {
+            inputEl.focus();
+            inputEl.setSelectionRange(keyword.length, keyword.length);
         }
     }
 
+    // ----------------------------------------------------
+    // 管理員：讀取與管理使用者帳號
+    // ----------------------------------------------------
     function loadUsersList() {
         const container = document.getElementById('list-container');
         container.innerHTML = '<div class="empty-msg">載入帳號清單中...</div>';
@@ -449,6 +774,9 @@
             });
     }
 
+    // ----------------------------------------------------
+    // 設備清單與狀態管理
+    // ----------------------------------------------------
     function changeEquipmentStatus(id, newStatus) {
         let note = "";
         if (newStatus === "維修中" || newStatus === "遺失") {
@@ -484,7 +812,6 @@
         fetch(fetchUrl, { method: "GET", redirect: "follow" })
             .then(res => res.json())
             .then(resData => {
-                // 更新管理員統計看板數字
                 if (resData.stats && currentPermission === "管理員") {
                     document.getElementById('num-total').innerText = resData.stats.total;
                     document.getElementById('num-borrowed').innerText = resData.stats.borrowed;
